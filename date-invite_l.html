@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 A Little Question...</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8607a; --rose-light: #f5a0b0; --rose-dark: #c0405a;
+    --cream: #fff8f0; --blush: #ffe4ec; --text: #4a2c35;
+    --shadow: rgba(232,96,122,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family:'Lato',sans-serif; background:var(--cream);
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; position:relative; transition:background 1s ease;
+  }
+  body.drama-mode { background:#1a0008; }
+  body::before {
+    content:''; position:fixed; inset:0; z-index:0; transition:all 1s ease;
+    background:
+      radial-gradient(ellipse at 20% 20%,rgba(232,96,122,0.15) 0%,transparent 60%),
+      radial-gradient(ellipse at 80% 80%,rgba(255,228,236,0.6) 0%,transparent 60%),
+      radial-gradient(ellipse at 50% 50%,var(--cream) 0%,#fce4ec 100%);
+  }
+  body.drama-mode::before {
+    background:radial-gradient(ellipse at 50% 50%,rgba(192,64,90,0.3) 0%,transparent 70%),#1a0008;
+  }
+  .hearts-bg { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .heart-float { position:absolute; opacity:0.15; animation:floatUp linear infinite; }
+  @keyframes floatUp {
+    0%{transform:translateY(110vh) rotate(0deg);opacity:0;}
+    10%{opacity:0.15;} 90%{opacity:0.15;}
+    100%{transform:translateY(-10vh) rotate(360deg);opacity:0;}
+  }
+  @keyframes screenShake {
+    0%,100%{transform:translate(0,0);}
+    10%{transform:translate(-8px,4px) rotate(-1deg);}
+    20%{transform:translate(8px,-4px) rotate(1deg);}
+    30%{transform:translate(-6px,6px);}
+    40%{transform:translate(6px,-2px);}
+    50%{transform:translate(-4px,4px);}
+    60%{transform:translate(4px,-4px);}
+    80%{transform:translate(2px,-2px);}
+  }
+  .shake { animation:screenShake 0.6s ease; }
+  .overlay {
+    position:fixed; inset:0; background:rgba(74,44,53,0.35); backdrop-filter:blur(8px);
+    z-index:10; display:flex; align-items:center; justify-content:center;
+    padding:20px; animation:fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes fadeOut{from{opacity:1}to{opacity:0}}
+  @keyframes popIn {
+    0%{transform:scale(0.5) rotate(-5deg);opacity:0;}
+    70%{transform:scale(1.05) rotate(1deg);}
+    100%{transform:scale(1) rotate(0deg);opacity:1;}
+  }
+  @keyframes popInDrama {
+    0%{transform:scale(0) rotate(-15deg);opacity:0;}
+    60%{transform:scale(1.15) rotate(3deg);}
+    80%{transform:scale(0.95) rotate(-1deg);}
+    100%{transform:scale(1) rotate(0deg);opacity:1;}
+  }
+  @keyframes shimmer { 0%{background-position:-200% center} 100%{background-position:200% center} }
+  @keyframes heartbeat {
+    0%,100%{transform:scale(1);} 25%{transform:scale(1.15);} 45%{transform:scale(1);} 65%{transform:scale(1.08);}
+  }
+  @keyframes wobble {
+    0%,100%{transform:rotate(0deg);} 20%{transform:rotate(-10deg) scale(1.1);}
+    40%{transform:rotate(8deg) scale(1.05);} 60%{transform:rotate(-6deg);} 80%{transform:rotate(4deg);}
+  }
+  @keyframes blink { 0%,100%{border-color:var(--rose)} 50%{border-color:transparent} }
+  .popup {
+    background:linear-gradient(145deg,#ffffff 0%,#fff8f8 100%); border-radius:28px;
+    padding:48px 28px 36px; max-width:440px; width:calc(100vw - 40px); text-align:center;
+    box-shadow:0 30px 80px rgba(232,96,122,0.25),0 0 0 1px rgba(232,96,122,0.1),inset 0 1px 0 rgba(255,255,255,0.8);
+    position:relative; animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .popup-movable { cursor:grab; user-select:none; }
+  .popup-movable:active { cursor:grabbing; }
+  .popup-deco {
+    position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    font-size:2.5rem; animation:heartbeat 1.5s ease-in-out infinite;
+    filter:drop-shadow(0 4px 8px var(--shadow));
+  }
+  .popup-deco-corner { position:absolute; font-size:1.2rem; opacity:0.4; }
+  .deco-tl{top:14px;left:18px} .deco-tr{top:14px;right:18px}
+  .deco-bl{bottom:14px;left:18px} .deco-br{bottom:14px;right:18px}
+  .popup h2 {
+    font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--text);
+    margin-bottom:10px; margin-top:20px; line-height:1.3;
+  }
+  .popup p { color:#a06070; font-size:0.95rem; margin-bottom:28px; font-weight:300; letter-spacing:0.02em; }
+  .no-counter {
+    display:none; background:var(--rose-dark); color:white; font-size:0.65rem; font-weight:700;
+    padding:3px 7px; border-radius:20px; margin-left:6px; animation:wobble 0.5s ease;
+    box-shadow:0 4px 12px rgba(192,64,90,0.4); vertical-align:middle;
+  }
+  .btn-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn {
+    padding:13px 36px; border-radius:50px; font-family:'Lato',sans-serif; font-size:1rem;
+    font-weight:700; letter-spacing:0.05em; cursor:pointer; border:none;
+    transition:all 0.25s cubic-bezier(0.34,1.56,0.64,1); position:relative; overflow:hidden;
+  }
+  .btn::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(120deg,transparent 0%,rgba(255,255,255,0.3) 50%,transparent 100%);
+    background-size:200% 100%; animation:shimmer 3s infinite;
+  }
+  .btn-yes {
+    background:linear-gradient(135deg,var(--rose),var(--rose-dark)); color:white;
+    box-shadow:0 8px 24px var(--shadow),0 2px 4px rgba(0,0,0,0.1);
+  }
+  .btn-yes:hover { transform:translateY(-3px) scale(1.06); box-shadow:0 14px 32px var(--shadow); }
+  .btn-yes:active { transform:scale(0.97); }
+  .btn-no { background:white; color:var(--rose); border:2px solid var(--rose-light); box-shadow:0 4px 12px rgba(232,96,122,0.1); }
+  .btn-no:hover { background:var(--blush); transform:translateY(-2px); }
+  .btn-yes.size-2 { font-size:1.15rem; padding:16px 44px; }
+  .btn-yes.size-3 { font-size:1.35rem; padding:20px 52px; }
+  .btn-no.size-2 { font-size:0.8rem; padding:10px 24px; opacity:0.8; }
+  .btn-no.size-3 { font-size:0.65rem; padding:7px 16px; opacity:0.6; }
+  /* Progress bar */
+  .progress-wrap { position:fixed; top:0; left:0; right:0; height:4px; background:rgba(232,96,122,0.15); z-index:300; }
+  .progress-bar { height:100%; background:linear-gradient(90deg,var(--rose-light),var(--rose),var(--rose-dark)); width:0%; transition:width 0.5s ease; box-shadow:0 0 8px var(--shadow); }
+  /* Chat bubbles */
+  .chat-bubbles { display:flex; flex-direction:column; gap:10px; margin:12px 0 20px; text-align:left; }
+  .bubble {
+    background:var(--blush); border-radius:18px 18px 18px 4px; padding:10px 14px;
+    font-size:0.88rem; color:var(--text); max-width:92%; opacity:0; transform:translateY(10px);
+    transition:all 0.4s ease; border:1px solid rgba(232,96,122,0.15);
+  }
+  .bubble.show { opacity:1; transform:translateY(0); }
+  .bubble.right {
+    border-radius:18px 18px 4px 18px; background:linear-gradient(135deg,var(--rose),var(--rose-dark));
+    color:white; align-self:flex-end; border:none;
+  }
+  /* Toast */
+  .toast-overlay {
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:24px; z-index:200; background:rgba(74,44,53,0.45); backdrop-filter:blur(10px);
+  }
+  .toast {
+    background:linear-gradient(145deg,#fff0f3,#ffffff); border-radius:20px; padding:32px 28px;
+    max-width:340px; width:100%; text-align:center; box-shadow:0 20px 60px rgba(232,96,122,0.3);
+    border:1.5px solid rgba(232,96,122,0.15); animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+  .toast p { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--text); line-height:1.7; }
+  .toast .emoji-big { font-size:2.2rem; display:block; margin-bottom:12px; }
+  .typewriter {
+    overflow:hidden; border-right:2px solid var(--rose); white-space:nowrap; margin:0 auto;
+    animation:typing 2.5s steps(40,end) forwards, blink 0.75s step-end infinite;
+    font-family:'Lato',sans-serif !important; font-size:0.95rem !important;
+    color:var(--rose-dark) !important; max-width:100%;
+  }
+  @keyframes typing { from{width:0} to{width:100%} }
+  /* Dark drama popup */
+  .popup-drama {
+    background:linear-gradient(145deg,#1a0008,#2d0015); border:1px solid rgba(232,96,122,0.3);
+    color:white; box-shadow:0 0 60px rgba(232,96,122,0.4),0 30px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,100,130,0.2);
+    animation:popInDrama 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .popup-drama h2 { color:#ffb3c6; font-size:1.55rem; }
+  .popup-drama p { color:rgba(255,200,210,0.8); }
+  .glow-text { text-shadow:0 0 10px rgba(232,96,122,0.8),0 0 20px rgba(232,96,122,0.5); color:#ff9ab0 !important; }
+  /* Lightning */
+  .lightning { position:fixed; inset:0; background:rgba(255,220,230,0.85); z-index:51; pointer-events:none; opacity:0; animation:lightningFlash 0.2s ease; }
+  @keyframes lightningFlash { 0%{opacity:0} 30%{opacity:1} 60%{opacity:0.3} 80%{opacity:0.8} 100%{opacity:0} }
+  /* Tears */
+  .tear {
+    position:fixed; width:6px; height:12px;
+    background:linear-gradient(to bottom,rgba(100,180,255,0.8),rgba(100,180,255,0.2));
+    border-radius:50% 50% 50% 50%/40% 40% 60% 60%; pointer-events:none; z-index:52;
+    animation:tearFall linear forwards;
+  }
+  @keyframes tearFall { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(100vh);opacity:0} }
+  /* Emoji rain */
+  .emoji-rain-piece {
+    position:fixed; pointer-events:none; z-index:5;
+    animation:emojiRain linear forwards; opacity:0;
+  }
+  @keyframes emojiRain {
+    0%{transform:translateY(-60px) rotate(0deg);opacity:1}
+    90%{opacity:0.8}
+    100%{transform:translateY(110vh) rotate(540deg);opacity:0}
+  }
+  /* Music notes */
+  .music-note {
+    position:fixed; pointer-events:none; z-index:6; font-size:1.2rem;
+    animation:musicFloat 4s ease-out forwards; opacity:0;
+  }
+  @keyframes musicFloat {
+    0%{transform:translateY(0) scale(0);opacity:0}
+    20%{opacity:0.7;transform:translateY(-20px) scale(1)}
+    100%{transform:translateY(-120px) scale(0.8);opacity:0}
+  }
+  /* Celebration */
+  .celebration {
+    position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; z-index:300;
+    background:linear-gradient(135deg,#ffe4ec 0%,#fff0f7 40%,#ffeaf0 100%);
+    animation:fadeIn 0.8s ease; text-align:center; padding:40px 24px;
+  }
+  .ribbon-banner { margin-bottom:24px; animation:popIn 0.7s cubic-bezier(0.34,1.56,0.64,1); filter:drop-shadow(0 8px 24px rgba(192,64,90,0.35)); }
+  .ribbon-svg { width:min(400px,88vw); height:auto; animation:ribbonSway 3s ease-in-out infinite; }
+  @keyframes ribbonSway { 0%,100%{transform:rotate(-1deg) scale(1)} 50%{transform:rotate(1deg) scale(1.02)} }
+  .celebration h1 {
+    font-family:'Playfair Display',serif; font-size:clamp(1.7rem,5vw,3rem); color:var(--rose-dark);
+    margin-bottom:16px; line-height:1.25; text-shadow:0 2px 20px rgba(232,96,122,0.2);
+  }
+  .celebration p { font-size:1.1rem; color:#a06070; font-weight:300; letter-spacing:0.03em; max-width:460px; line-height:1.8; }
+  .confetti-heart { position:fixed; animation:confettiFall linear forwards; pointer-events:none; z-index:301; }
+  @keyframes confettiFall { 0%{transform:translateY(-60px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+  .celebration-line { width:100px; height:2px; background:linear-gradient(90deg,transparent,var(--rose-light),transparent); margin:16px auto; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- ══ POPUP 1 ══ -->
+<div class="overlay" id="overlay1">
+  <div class="popup" id="popup1">
+    <div class="popup-deco">💝</div>
+    <span class="popup-deco-corner deco-tl">🌸</span>
+    <span class="popup-deco-corner deco-tr">✨</span>
+    <span class="popup-deco-corner deco-bl">🌹</span>
+    <span class="popup-deco-corner deco-br">💫</span>
+    <h2>Would you like to go on a date? 🥺</h2>
+    <p>I promise it'll be the most delightful thing ever~</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" onclick="handleYes()">YES 💕</button>
+      <button class="btn btn-no" onclick="handleNo1()">No 😢</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POPUP 2: Chat bubble style ══ -->
+<div class="overlay hidden" id="overlay2">
+  <div class="popup" id="popup2">
+    <div class="popup-deco">🥺</div>
+    <span class="popup-deco-corner deco-tl">💧</span>
+    <span class="popup-deco-corner deco-tr">💧</span>
+    <span class="popup-deco-corner deco-bl">😔</span>
+    <span class="popup-deco-corner deco-br">💧</span>
+    <h2 style="margin-top:20px">Please select... waiting 😊</h2>
+    <div class="chat-bubbles">
+      <div class="bubble" id="b1">I already planned the whole menu 🍕🍜</div>
+      <div class="bubble" id="b2">I was gonna wear my favourite outfit 🌸</div>
+      <div class="bubble right" id="b3">Please?? Just say yes 🥺</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-yes size-2" onclick="handleYes()">YES OKAY 💗</button>
+      <button class="btn btn-no size-2" onclick="handleNo2()">Still no 😤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POPUP 3: DARK DRAMA + running No ══ -->
+<div class="overlay hidden" id="overlay3" style="background:rgba(10,0,5,0.85)">
+  <div class="popup popup-drama popup-movable" id="popup3">
+    <div class="popup-deco" style="font-size:2rem">💔</div>
+    <span class="popup-deco-corner deco-tl" style="opacity:0.5">🖤</span>
+    <span class="popup-deco-corner deco-tr" style="opacity:0.5">🖤</span>
+    <h2 class="glow-text" style="margin-top:24px">You really said no... AGAIN?! 😤</h2>
+    <p style="margin:10px 0 20px;font-style:italic">"Fine. But the food was gonna be SO GOOD."</p>
+    <div class="btn-row">
+      <button class="btn btn-yes size-3" onclick="handleYes()" style="box-shadow:0 0 30px rgba(232,96,122,0.8)">FINE YES 😤💕</button>
+      <button class="btn btn-no size-3" id="noBtn3" onmouseover="runAwayNo()" ontouchstart="runAwayNo()">
+        No <span id="noCounterBadge" class="no-counter"></span>
+      </button>
+    </div>
+    <p style="font-size:0.72rem;margin-top:14px;opacity:0.45;color:#ffb3c6">The No button has gained sentience and refuses to be clicked.</p>
+  </div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div class="toast-overlay hidden" id="toastOverlay1">
+  <div class="toast">
+    <span class="emoji-big">😢</span>
+    <p>You... why not? 😔</p>
+  </div>
+</div>
+
+<div class="toast-overlay hidden" id="toastOverlay2">
+  <div class="toast">
+    <span class="emoji-big">🥺</span>
+    <p>Please chalo nah, I will be a good girl, will eat out something good good, please select yes this time~</p>
+  </div>
+</div>
+
+<div class="toast-overlay hidden" id="toastOverlay3">
+  <div class="toast" style="border-color:rgba(192,64,90,0.4);box-shadow:0 20px 60px rgba(192,64,90,0.4)">
+    <span class="emoji-big">😤</span>
+    <p><span class="typewriter" id="typeText">I'm calling backup... deploying drama mode 🚨</span></p>
+  </div>
+</div>
+
+<!-- ══ CELEBRATION ══ -->
+<div class="celebration hidden" id="celebration">
+  <div class="ribbon-banner">
+    <svg viewBox="0 0 420 80" xmlns="http://www.w3.org/2000/svg" class="ribbon-svg">
+      <defs>
+        <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#e8607a"/>
+          <stop offset="50%" style="stop-color:#c0405a"/>
+          <stop offset="100%" style="stop-color:#e8607a"/>
+        </linearGradient>
+        <linearGradient id="shineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:rgba(255,255,255,0.35)"/>
+          <stop offset="100%" style="stop-color:rgba(255,255,255,0)"/>
+        </linearGradient>
+      </defs>
+      <polygon points="0,40 28,10 28,70" fill="#c0405a"/>
+      <polygon points="420,40 392,10 392,70" fill="#c0405a"/>
+      <path d="M24,12 Q60,2 105,16 Q150,30 210,14 Q270,-2 315,16 Q360,30 396,12 L396,68 Q360,50 315,64 Q270,82 210,66 Q150,50 105,64 Q60,78 24,68 Z" fill="url(#ribbonGrad)"/>
+      <path d="M24,12 Q60,2 105,16 Q150,30 210,14 Q270,-2 315,16 Q360,30 396,12 L396,38 Q360,20 315,36 Q270,50 210,34 Q150,18 105,34 Q60,46 24,38 Z" fill="url(#shineGrad)"/>
+      <text x="210" y="47" text-anchor="middle" font-family="Playfair Display, serif" font-size="22" font-style="italic" font-weight="700" fill="white" letter-spacing="2">It's a date!</text>
+      <circle cx="80" cy="40" r="3" fill="rgba(255,255,255,0.4)"/>
+      <circle cx="340" cy="40" r="3" fill="rgba(255,255,255,0.4)"/>
+    </svg>
+  </div>
+  <h1>Wuhu! Let's go grab a nice and yum bite! 🍓✨</h1>
+  <div class="celebration-line"></div>
+  <p>Thanks so much, have a nive day! 🌸<br>
+  <em style="font-size:0.85rem;opacity:0.6;">Gud boi, Wise Choice 🤝</em></p>
+</div>
+
+<script>
+  // Floating hearts
+  const hb = document.getElementById('heartsBg');
+  ['💕','💗','🌸','✨','💝','🌹','💓','🌺'].forEach((e,i) => {
+    for(let j=0;j<3;j++){
+      const h=document.createElement('div'); h.className='heart-float'; h.textContent=e;
+      h.style.left=Math.random()*100+'vw';
+      h.style.animationDuration=(8+Math.random()*12)+'s';
+      h.style.animationDelay=(-Math.random()*15)+'s';
+      h.style.fontSize=(1+Math.random()*1.5)+'rem';
+      hb.appendChild(h);
+    }
+  });
+
+  const progress = document.getElementById('progressBar');
+  function setProgress(p){ progress.style.width=p+'%'; }
+
+  // Music notes periodically
+  const noteEmojis=['🎵','🎶','♪','♫'];
+  setInterval(()=>{
+    const n=document.createElement('div'); n.className='music-note';
+    n.textContent=noteEmojis[Math.floor(Math.random()*4)];
+    n.style.left=(Math.random()*80+10)+'vw'; n.style.top='60vh';
+    document.body.appendChild(n); setTimeout(()=>n.remove(),4200);
+  },3500);
+
+  function handleYes(){
+    ['overlay1','overlay2','overlay3'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+    if(popup3detached){ const p=document.getElementById('popup3'); if(p) p.remove(); }
+    setProgress(100);
+    document.body.classList.remove('drama-mode');
+    document.getElementById('celebration').classList.remove('hidden');
+    spawnConfetti();
+    for(let i=0;i<6;i++) setTimeout(()=>{
+      const n=document.createElement('div'); n.className='music-note';
+      n.textContent=noteEmojis[Math.floor(Math.random()*4)];
+      n.style.left=(Math.random()*80+10)+'vw'; n.style.top=(Math.random()*60+20)+'vh';
+      document.body.appendChild(n); setTimeout(()=>n.remove(),4200);
+    },i*250);
+  }
+
+  function handleNo1(){
+    setProgress(25); triggerShake();
+    document.getElementById('overlay1').classList.add('hidden');
+    showToast('toastOverlay1',4000,()=>{
+      showToast('toastOverlay2',6000,()=>{ showOverlay2(); });
+    });
+  }
+
+  function showOverlay2(){
+    document.getElementById('overlay2').classList.remove('hidden');
+    spawnTears(6);
+  }
+
+  function handleNo2(){
+    setProgress(60); triggerShake(); spawnTears(14);
+    document.getElementById('overlay2').classList.add('hidden');
+    // Reset typewriter
+    const t=document.getElementById('typeText');
+    t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+    showToast('toastOverlay3',3200,()=>{
+      document.body.classList.add('drama-mode');
+      flashLightning();
+      setTimeout(()=>{
+        document.getElementById('overlay3').classList.remove('hidden');
+        spawnEmojiRain(['😤','💔','🖤','😭','💢'],16);
+      },300);
+    });
+  }
+
+  function showToast(id,dur,cb){
+    const el=document.getElementById(id); el.classList.remove('hidden');
+    setTimeout(()=>{
+      el.style.animation='fadeOut 0.4s ease forwards';
+      setTimeout(()=>{ el.classList.add('hidden'); el.style.animation=''; if(cb) cb(); },400);
+    },dur);
+  }
+
+  function triggerShake(){
+    document.body.classList.remove('shake'); void document.body.offsetWidth;
+    document.body.classList.add('shake'); setTimeout(()=>document.body.classList.remove('shake'),700);
+  }
+
+  function flashLightning(){
+    const l=document.createElement('div'); l.className='lightning';
+    document.body.appendChild(l); setTimeout(()=>l.remove(),300);
+  }
+
+  function spawnTears(count){
+    for(let i=0;i<count;i++) setTimeout(()=>{
+      const t=document.createElement('div'); t.className='tear';
+      t.style.left=(Math.random()*90+5)+'vw'; t.style.top='-20px';
+      t.style.animationDuration=(1.5+Math.random()*1.5)+'s';
+      document.body.appendChild(t); setTimeout(()=>t.remove(),3500);
+    },i*130);
+  }
+
+  function spawnEmojiRain(emojis,count){
+    for(let i=0;i<count;i++) setTimeout(()=>{
+      const e=document.createElement('div'); e.className='emoji-rain-piece';
+      e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      e.style.left=(Math.random()*90+5)+'vw'; e.style.top='-40px';
+      e.style.fontSize=(1.2+Math.random())+'rem';
+      e.style.animationDuration=(2+Math.random()*3)+'s';
+      e.style.animationDelay=(Math.random()*0.5)+'s';
+      document.body.appendChild(e); setTimeout(()=>e.remove(),6000);
+    },i*90);
+  }
+
+  function spawnConfetti(){
+    const emojis=['💕','💗','🌸','✨','💝','🌹','💓','🍓','💖','⭐','🎉','🎊'];
+    for(let i=0;i<60;i++) setTimeout(()=>{
+      const c=document.createElement('div'); c.className='confetti-heart';
+      c.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      c.style.left=Math.random()*100+'vw';
+      c.style.fontSize=(1.2+Math.random()*1.4)+'rem';
+      c.style.animationDuration=(2+Math.random()*3)+'s';
+      c.style.animationDelay=(Math.random()*0.8)+'s';
+      document.body.appendChild(c); setTimeout(()=>c.remove(),6000);
+    },i*55);
+  }
+
+  // Running No button (popup3)
+  let popup3detached=false, noClickCount=0;
+  function runAwayNo(){
+    const popup=document.getElementById('popup3');
+    const overlay=document.getElementById('overlay3');
+    const margin=16;
+    if(!popup3detached){
+      const rect=popup.getBoundingClientRect();
+      popup.style.position='fixed'; popup.style.left=rect.left+'px'; popup.style.top=rect.top+'px';
+      popup.style.transform='none'; popup.style.zIndex='100';
+      overlay.style.pointerEvents='none';
+      document.body.appendChild(popup); popup3detached=true;
+    }
+    const maxX=window.innerWidth-popup.offsetWidth-margin;
+    const maxY=window.innerHeight-popup.offsetHeight-margin;
+    const newX=Math.max(margin,Math.min(Math.random()*maxX,maxX));
+    const newY=Math.max(margin,Math.min(Math.random()*maxY,maxY));
+    popup.style.transition='left 0.3s cubic-bezier(0.34,1.56,0.64,1),top 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+    popup.style.left=newX+'px'; popup.style.top=newY+'px';
+    noClickCount++;
+    const badge=document.getElementById('noCounterBadge');
+    badge.textContent='x'+noClickCount+' nope';
+    badge.style.display='inline';
+    badge.style.animation='none'; void badge.offsetWidth; badge.style.animation='wobble 0.5s ease';
+    triggerShake();
+    if(noClickCount%2===0) flashLightning();
+    if(noClickCount>=3) spawnEmojiRain(['😤','💢','🖤'],5);
+  }
+
+  // Drag popup3
+  let isDragging=false, dragOffX=0, dragOffY=0;
+  document.addEventListener('mousedown',(e)=>{
+    const p3=document.getElementById('popup3');
+    if(!p3||!popup3detached||e.target.classList.contains('btn')) return;
+    if(p3.contains(e.target)){
+      isDragging=true;
+      const r=p3.getBoundingClientRect();
+      dragOffX=e.clientX-r.left; dragOffY=e.clientY-r.top;
+      p3.style.transition='none';
+    }
+  });
+  document.addEventListener('mousemove',(e)=>{
+    if(!isDragging) return;
+    const p3=document.getElementById('popup3');
+    p3.style.left=(e.clientX-dragOffX)+'px'; p3.style.top=(e.clientY-dragOffY)+'px';
+  });
+  document.addEventListener('mouseup',()=>{ isDragging=false; });
+</script>
+</body>
+</html>
